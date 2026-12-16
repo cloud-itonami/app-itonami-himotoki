@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DisclosureResponse } from './DisclosureResponse.js';
-import type { DisclosureRequest } from './DisclosureRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,33 @@ import type {
 
 export namespace AppealRecord {
   export type PropertyKeys =
+    | 'appealedAt'
     | 'appealGrounds'
     | 'appealId'
     | 'appealStatus'
-    | 'appealTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'escalationLevel'
     | 'executionMode'
     | 'governanceStatus'
-    | 'originalRequestId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'responseId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appealedRequests: DisclosureRequest.ObjectSet;
     readonly appealedResponse: $SingleLinkAccessor<DisclosureResponse>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AppealedAt'
+     */
+    readonly appealedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -58,9 +65,9 @@ export namespace AppealRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AppealTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appealTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,6 +83,12 @@ export namespace AppealRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EscalationLevel'
+     */
+    readonly escalationLevel: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -88,9 +101,15 @@ export namespace AppealRecord {
     /**
      *   property status: active
      *
-     *   display name: 'OriginalRequestId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly originalRequestId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +158,8 @@ export interface AppealRecord extends $ObjectTypeDefinition {
     strictProps: AppealRecord.StrictProps;
     requiredProps: 'appealId';
     apiName: 'AppealRecord';
-    description: 'An appeal filed when a disclosure request is denied or partially fulfilled.';
-    displayName: '不服申立て (Appeal Record)';
+    description: 'An appeal filed against a denied or partially fulfilled disclosure response.';
+    displayName: 'Appeal Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +167,24 @@ export interface AppealRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appealedRequests: $ObjectMetadata.Link<DisclosureRequest, true>;
       appealedResponse: $ObjectMetadata.Link<DisclosureResponse, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'appealId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AppealedAt'
+       */
+      appealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,9 +206,9 @@ export interface AppealRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppealTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      appealTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,6 +224,12 @@ export interface AppealRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EscalationLevel'
+       */
+      escalationLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,9 +242,15 @@ export interface AppealRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OriginalRequestId'
+       *   display name: 'OntologyVerificationState'
        */
-      originalRequestId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

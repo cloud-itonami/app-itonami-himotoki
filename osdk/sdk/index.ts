@@ -15,7 +15,9 @@ export {
   DisclosureRequest,
   DisclosureResponse,
   DisclosureTarget,
+  RepositoryAnchor,
   MemberConsent,
+  SekaiShushuDomain,
   RequestDispatch,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

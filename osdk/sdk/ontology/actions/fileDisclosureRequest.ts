@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace fileDisclosureRequest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appealId: {
-      displayName: 'AppealId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -23,11 +23,11 @@ export namespace fileDisclosureRequest {
       nullable: false;
       type: 'timestamp';
     };
-    deadlineDays: {
-      displayName: 'DeadlineDays';
+    deadlineAt: {
+      displayName: 'DeadlineAt';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,8 +41,8 @@ export namespace fileDisclosureRequest {
       nullable: false;
       type: 'string';
     };
-    filingTimestamp: {
-      displayName: 'FilingTimestamp';
+    filedAt: {
+      displayName: 'FiledAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,11 +53,23 @@ export namespace fileDisclosureRequest {
       nullable: false;
       type: 'string';
     };
-    isConsentVerified: {
-      displayName: 'IsConsentVerified';
+    isEgressPermitted: {
+      displayName: 'IsEgressPermitted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     requestId: {
       displayName: 'RequestId';
@@ -98,24 +110,28 @@ export namespace fileDisclosureRequest {
   };
 
   /**
-   * Creates a new disclosure request record after verifying member consent and selecting the target entity.
+   * Creates a new DSAR or FOIA disclosure request, validates the member consent, and sets the statutory deadline.
    */
   export interface Params {
-    readonly appealId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deadlineDays?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly deadlineAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filingTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly filedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isConsentVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isEgressPermitted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly requestId: ActionParam.PrimitiveType<'string'>;
 
@@ -133,7 +149,7 @@ export namespace fileDisclosureRequest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new disclosure request record after verifying member consent and selecting the target entity.
+     * Creates a new DSAR or FOIA disclosure request, validates the member consent, and sets the statutory deadline.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: fileDisclosureRequest.Params,
@@ -148,20 +164,22 @@ export namespace fileDisclosureRequest {
 }
 
 /**
- * Creates a new disclosure request record after verifying member consent and selecting the target entity.
+ * Creates a new DSAR or FOIA disclosure request, validates the member consent, and sets the statutory deadline.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [appealId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [deadlineDays]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deadlineAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} filingTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} filedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isConsentVerified]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEgressPermitted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} requestId
  * @param {ActionParam.PrimitiveType<"string">} requestType
  * @param {ActionParam.PrimitiveType<"string">} [status]
@@ -172,8 +190,8 @@ export namespace fileDisclosureRequest {
 export interface fileDisclosureRequest extends ActionDefinition<fileDisclosureRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'fileDisclosureRequest';
-    description: 'Creates a new disclosure request record after verifying member consent and selecting the target entity.';
-    displayName: '開示請求を提起する (File Disclosure Request)';
+    description: 'Creates a new DSAR or FOIA disclosure request, validates the member consent, and sets the statutory deadline.';
+    displayName: 'File Disclosure Request';
     modifiedEntities: {
       DisclosureRequest: {
         created: true;

@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DisclosureRequest } from './DisclosureRequest.js';
 import type { DisclosureResponse } from './DisclosureResponse.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,35 +18,39 @@ import type {
 
 export namespace RequestDispatch {
   export type PropertyKeys =
-    | 'acknowledgmentReceived'
-    | 'channel'
+    | 'acknowledgedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deliveryChannel'
+    | 'dispatchedAt'
     | 'dispatchId'
-    | 'dispatchTimestamp'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'retryCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requestId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly responses: DisclosureResponse.ObjectSet;
+    readonly disclosureResponses: DisclosureResponse.ObjectSet;
+    readonly parentRequest: $SingleLinkAccessor<DisclosureRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AcknowledgmentReceived'
+     *   display name: 'AcknowledgedAt'
      */
-    readonly acknowledgmentReceived: $PropType['boolean'] | undefined;
+    readonly acknowledgedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Channel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly channel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +60,21 @@ export namespace RequestDispatch {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchId'
+     *   display name: 'DeliveryChannel'
      */
-    readonly dispatchId: $PropType['string'];
+    readonly deliveryChannel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DispatchTimestamp'
+     *   display name: 'DispatchedAt'
      */
-    readonly dispatchTimestamp: $PropType['timestamp'] | undefined;
+    readonly dispatchedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DispatchId'
+     */
+    readonly dispatchId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -85,9 +96,21 @@ export namespace RequestDispatch {
     /**
      *   property status: active
      *
-     *   display name: 'RetryCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retryCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestId'
+     */
+    readonly requestId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +153,8 @@ export interface RequestDispatch extends $ObjectTypeDefinition {
     strictProps: RequestDispatch.StrictProps;
     requiredProps: 'dispatchId';
     apiName: 'RequestDispatch';
-    description: 'The outbound transmission of a disclosure request to a specific target entity (private controller or public organ).';
-    displayName: '請求送付 (Request Dispatch)';
+    description: 'A dispatched instance of a disclosure request to a specific target, tracking delivery and acknowledgment state.';
+    displayName: 'Request Dispatch';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +162,14 @@ export interface RequestDispatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      responses: $ObjectMetadata.Link<DisclosureResponse, true>;
+      disclosureResponses: $ObjectMetadata.Link<DisclosureResponse, true>;
+      parentRequest: $ObjectMetadata.Link<DisclosureRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'dispatchId';
@@ -154,15 +178,15 @@ export interface RequestDispatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AcknowledgmentReceived'
+       *   display name: 'AcknowledgedAt'
        */
-      acknowledgmentReceived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      acknowledgedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Channel'
+       *   display name: 'CanonicalTargetId'
        */
-      channel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +196,21 @@ export interface RequestDispatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchId'
+       *   display name: 'DeliveryChannel'
        */
-      dispatchId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      deliveryChannel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DispatchTimestamp'
+       *   display name: 'DispatchedAt'
        */
-      dispatchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      dispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DispatchId'
+       */
+      dispatchId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +232,21 @@ export interface RequestDispatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RetryCount'
+       *   display name: 'OntologyVerificationState'
        */
-      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestId'
+       */
+      requestId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

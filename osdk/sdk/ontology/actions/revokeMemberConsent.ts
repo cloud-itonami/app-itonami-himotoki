@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeMemberConsent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    consentGrantedAt: {
+      displayName: 'ConsentGrantedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     consentId: {
       displayName: 'ConsentId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    consentScope: {
-      displayName: 'ConsentScope';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    consentTimestamp: {
-      displayName: 'ConsentTimestamp';
+    consentRevokedAt: {
+      displayName: 'ConsentRevokedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -65,17 +71,29 @@ export namespace revokeMemberConsent {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     requestId: {
       displayName: 'RequestId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    revocationTimestamp: {
-      displayName: 'RevocationTimestamp';
+    scopeDescription: {
+      displayName: 'ScopeDescription';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +110,16 @@ export namespace revokeMemberConsent {
   };
 
   /**
-   * Marks a member consent record as revoked, halting any pending requests filed under that consent.
+   * Revokes an active member consent, setting the revoked timestamp and flag, and halting any pending requests filed under that consent.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly consentGrantedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly consentId: ActionParam.PrimitiveType<'string'>;
 
-    readonly consentScope: ActionParam.PrimitiveType<'string'>;
-
-    readonly consentTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly consentRevokedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -113,9 +133,13 @@ export namespace revokeMemberConsent {
 
     readonly memberDid: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly revocationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly scopeDescription?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace revokeMemberConsent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a member consent record as revoked, halting any pending requests filed under that consent.
+     * Revokes an active member consent, setting the revoked timestamp and flag, and halting any pending requests filed under that consent.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeMemberConsent.Params,
@@ -140,31 +164,34 @@ export namespace revokeMemberConsent {
 }
 
 /**
- * Marks a member consent record as revoked, halting any pending requests filed under that consent.
+ * Revokes an active member consent, setting the revoked timestamp and flag, and halting any pending requests filed under that consent.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} consentGrantedAt
  * @param {ActionParam.PrimitiveType<"string">} consentId
- * @param {ActionParam.PrimitiveType<"string">} consentScope
- * @param {ActionParam.PrimitiveType<"timestamp">} consentTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} consentRevokedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
  * @param {ActionParam.PrimitiveType<"string">} memberDid
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [requestId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [revocationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [scopeDescription]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeMemberConsent extends ActionDefinition<revokeMemberConsent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeMemberConsent';
-    description: 'Marks a member consent record as revoked, halting any pending requests filed under that consent.';
-    displayName: '同意を撤回する (Revoke Member Consent)';
+    description: 'Revokes an active member consent, setting the revoked timestamp and flag, and halting any pending requests filed under that consent.';
+    displayName: 'Revoke Member Consent';
     modifiedEntities: {
       MemberConsent: {
         created: true;

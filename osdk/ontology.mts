@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,60 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-himotoki under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objDisclosureRequest = defineObject({
   apiName: "DisclosureRequest",
-  displayName: "開示請求 (Disclosure Request)",
-  pluralDisplayName: "開示請求 (Disclosure Request)s",
-  description: "A filed request for personal data (DSAR) or administrative documents (FOIA) on behalf of a consenting member.",
+  displayName: "Disclosure Request",
+  pluralDisplayName: "Disclosure Requests",
+  description: "A DSAR (個人情報開示請求) or FOIA (行政文書開示請求) filed on behalf of a member or citizen to obtain personal data or administrative documents.",
   primaryKeyPropertyApiName: "requestId",
   titlePropertyApiName: "requestId",
   implementsInterfaces: interfaceMapping,
@@ -92,38 +136,17 @@ export const objDisclosureRequest = defineObject({
     requestId: str(),
     requestType: str(),
     statutoryBasis: str(),
-    filingTimestamp: ts(),
+    filedAt: ts(),
+    deadlineAt: ts(),
     status: str(),
-    deadlineDays: int(),
-    isConsentVerified: bool(),
-    appealId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRequestDispatch = defineObject({
-  apiName: "RequestDispatch",
-  displayName: "請求送付 (Request Dispatch)",
-  pluralDisplayName: "請求送付 (Request Dispatch)s",
-  description: "The outbound transmission of a disclosure request to a specific target entity (private controller or public organ).",
-  primaryKeyPropertyApiName: "dispatchId",
-  titlePropertyApiName: "dispatchId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    dispatchId: str(),
-    channel: str(),
-    dispatchTimestamp: ts(),
-    acknowledgmentReceived: bool(),
-    retryCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEgressPermitted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,48 +154,53 @@ export const objRequestDispatch = defineObject({
 
 export const objDisclosureTarget = defineObject({
   apiName: "DisclosureTarget",
-  displayName: "開示先 (Disclosure Target)",
-  pluralDisplayName: "開示先 (Disclosure Target)s",
-  description: "A registered entity (private controller or public organ) to which disclosure requests are directed.",
+  displayName: "Disclosure Target",
+  pluralDisplayName: "Disclosure Targets",
+  description: "A private controller (Discord, Google, LINE, Meta, etc.) or public organ (ministry, agency) to which disclosure requests are directed.",
   primaryKeyPropertyApiName: "targetId",
   titlePropertyApiName: "targetId",
   implementsInterfaces: interfaceMapping,
   properties: {
     targetId: str(),
-    entityName: str(),
-    entityType: str(),
-    jurisdiction: str(),
-    contactEndpoint: str(),
+    targetName: str(),
+    targetJurisdiction: str(),
+    targetType: str(),
+    responseWindowDays: int(),
     isActive: bool(),
     requestId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAppealRecord = defineObject({
-  apiName: "AppealRecord",
-  displayName: "不服申立て (Appeal Record)",
-  pluralDisplayName: "不服申立て (Appeal Record)s",
-  description: "An appeal filed when a disclosure request is denied or partially fulfilled.",
-  primaryKeyPropertyApiName: "appealId",
-  titlePropertyApiName: "appealId",
+export const objRequestDispatch = defineObject({
+  apiName: "RequestDispatch",
+  displayName: "Request Dispatch",
+  pluralDisplayName: "Request Dispatchs",
+  description: "A dispatched instance of a disclosure request to a specific target, tracking delivery and acknowledgment state.",
+  primaryKeyPropertyApiName: "dispatchId",
+  titlePropertyApiName: "dispatchId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    appealId: str(),
-    originalRequestId: str(),
-    appealGrounds: str(),
-    appealTimestamp: ts(),
-    appealStatus: str(),
-    responseId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    dispatchId: str(),
+    dispatchedAt: ts(),
+    deliveryChannel: str(),
+    acknowledgedAt: ts(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,23 +208,54 @@ export const objAppealRecord = defineObject({
 
 export const objDisclosureResponse = defineObject({
   apiName: "DisclosureResponse",
-  displayName: "開示応答 (Disclosure Response)",
-  pluralDisplayName: "開示応答 (Disclosure Response)s",
-  description: "The response received from a disclosure target containing requested records or a denial notice.",
+  displayName: "Disclosure Response",
+  pluralDisplayName: "Disclosure Responses",
+  description: "A response received from a disclosure target containing the requested records or a denial notice.",
   primaryKeyPropertyApiName: "responseId",
   titlePropertyApiName: "responseId",
   implementsInterfaces: interfaceMapping,
   properties: {
     responseId: str(),
-    responseTimestamp: ts(),
-    outcome: str(),
-    documentCount: int(),
-    responseDeadlineMet: bool(),
+    receivedAt: ts(),
+    responseOutcome: str(),
+    responsePayloadDigest: str(),
+    containsPersonalData: bool(),
+    landedAt: ts(),
     dispatchId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAppealRecord = defineObject({
+  apiName: "AppealRecord",
+  displayName: "Appeal Record",
+  pluralDisplayName: "Appeal Records",
+  description: "An appeal filed against a denied or partially fulfilled disclosure response.",
+  primaryKeyPropertyApiName: "appealId",
+  titlePropertyApiName: "appealId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    appealId: str(),
+    appealedAt: ts(),
+    appealGrounds: str(),
+    appealStatus: str(),
+    escalationLevel: int(),
+    responseId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,24 +263,27 @@ export const objDisclosureResponse = defineObject({
 
 export const objMemberConsent = defineObject({
   apiName: "MemberConsent",
-  displayName: "同意記録 (Member Consent)",
-  pluralDisplayName: "同意記録 (Member Consent)s",
-  description: "A verified consent record authorizing himotoki to exercise disclosure rights on behalf of a member.",
+  displayName: "Member Consent",
+  pluralDisplayName: "Member Consents",
+  description: "A consent record authorizing himotoki to file disclosure requests on behalf of a member for that member's own personal data.",
   primaryKeyPropertyApiName: "consentId",
   titlePropertyApiName: "consentId",
   implementsInterfaces: interfaceMapping,
   properties: {
     consentId: str(),
     memberDid: str(),
-    consentScope: str(),
-    consentTimestamp: ts(),
+    consentGrantedAt: ts(),
+    consentRevokedAt: ts(),
     isRevoked: bool(),
-    revocationTimestamp: ts(),
+    scopeDescription: str(),
     requestId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -250,37 +312,60 @@ export const linkRequestFiledFor = defineLink({
   manyForeignKeyProperty: "requestId",
 });
 
-export const linkRequestDispatchedTo = defineLink({
-  apiName: "requestDispatchedTo",
+export const linkRequestDirectedTo = defineLink({
+  apiName: "requestDirectedTo",
   one: {
     object: objDisclosureRequest,
     metadata: {
-      apiName: "dispatchTargets",
-      displayName: "dispatchTargets",
-      pluralDisplayName: "dispatchTargets",
+      apiName: "disclosureTargets",
+      displayName: "disclosureTargets",
+      pluralDisplayName: "disclosureTargets",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDisclosureTarget,
     metadata: {
-      apiName: "requestsDispatched",
-      displayName: "requestsDispatched",
-      pluralDisplayName: "requestsDispatched",
+      apiName: "requestsDirected",
+      displayName: "requestsDirected",
+      pluralDisplayName: "requestsDirected",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "requestId",
 });
 
-export const linkDispatchYieldsResponse = defineLink({
-  apiName: "dispatchYieldsResponse",
+export const linkRequestDispatchedAs = defineLink({
+  apiName: "requestDispatchedAs",
+  one: {
+    object: objDisclosureRequest,
+    metadata: {
+      apiName: "requestDispatches",
+      displayName: "requestDispatches",
+      pluralDisplayName: "requestDispatches",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRequestDispatch,
+    metadata: {
+      apiName: "parentRequest",
+      displayName: "parentRequest",
+      pluralDisplayName: "parentRequest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "requestId",
+});
+
+export const linkDispatchReceivedResponse = defineLink({
+  apiName: "dispatchReceivedResponse",
   one: {
     object: objRequestDispatch,
     metadata: {
-      apiName: "responses",
-      displayName: "responses",
-      pluralDisplayName: "responses",
+      apiName: "disclosureResponses",
+      displayName: "disclosureResponses",
+      pluralDisplayName: "disclosureResponses",
       visibility: "NORMAL",
     },
   },
@@ -296,14 +381,14 @@ export const linkDispatchYieldsResponse = defineLink({
   manyForeignKeyProperty: "dispatchId",
 });
 
-export const linkResponseAppealed = defineLink({
-  apiName: "responseAppealed",
+export const linkResponseAppealedAgainst = defineLink({
+  apiName: "responseAppealedAgainst",
   one: {
     object: objDisclosureResponse,
     metadata: {
-      apiName: "appeals",
-      displayName: "appeals",
-      pluralDisplayName: "appeals",
+      apiName: "appealRecords",
+      displayName: "appealRecords",
+      pluralDisplayName: "appealRecords",
       visibility: "NORMAL",
     },
   },
@@ -319,40 +404,63 @@ export const linkResponseAppealed = defineLink({
   manyForeignKeyProperty: "responseId",
 });
 
-export const linkAppealReferencesRequest = defineLink({
-  apiName: "appealReferencesRequest",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "himotokiDisclosureFilingToRepositoryAnchor",
   one: {
-    object: objAppealRecord,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "appealedRequests",
-      displayName: "appealedRequests",
-      pluralDisplayName: "appealedRequests",
+      apiName: "himotokiDisclosureFilingGovernedRecords",
+      displayName: "himotokiDisclosureFilingGovernedRecords",
+      pluralDisplayName: "himotokiDisclosureFilingGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDisclosureRequest,
     metadata: {
-      apiName: "originatingAppeal",
-      displayName: "originatingAppeal",
-      pluralDisplayName: "originatingAppeal",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "appealId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "himotokiDisclosureFilingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "himotokiDisclosureFilingDomainItems",
+      displayName: "himotokiDisclosureFilingDomainItems",
+      pluralDisplayName: "himotokiDisclosureFilingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDisclosureRequest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionFileDisclosureRequest = defineCreateObjectAction({
   objectType: objDisclosureRequest,
   apiName: "file-disclosure-request",
-  displayName: "開示請求を提起する (File Disclosure Request)",
-  description: "Creates a new disclosure request record after verifying member consent and selecting the target entity.",
+  displayName: "File Disclosure Request",
+  description: "Creates a new DSAR or FOIA disclosure request, validates the member consent, and sets the statutory deadline.",
   status: "active",
   parameterConfiguration: {
     requestId: reqStr(),
     requestType: reqStr(),
     statutoryBasis: reqStr(),
-    filingTimestamp: reqTs(),
+    filedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,14 +472,14 @@ export const actionFileDisclosureRequest = defineCreateObjectAction({
 export const actionDispatchRequest = defineCreateObjectAction({
   objectType: objRequestDispatch,
   apiName: "dispatch-request",
-  displayName: "請求を送付する (Dispatch Request)",
-  description: "Transmits a filed disclosure request to the designated target entity via the specified channel.",
+  displayName: "Dispatch Request",
+  description: "Dispatches a filed disclosure request to the target via the configured delivery channel, recording the validation digest and execution mode.",
   status: "active",
   parameterConfiguration: {
     dispatchId: reqStr(),
-    channel: reqStr(),
-    dispatchTimestamp: reqTs(),
-    acknowledgmentReceived: reqBool(),
+    dispatchedAt: reqTs(),
+    deliveryChannel: reqStr(),
+    acknowledgedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -383,14 +491,14 @@ export const actionDispatchRequest = defineCreateObjectAction({
 export const actionRecordDisclosureResponse = defineCreateObjectAction({
   objectType: objDisclosureResponse,
   apiName: "record-disclosure-response",
-  displayName: "開示応答を記録する (Record Disclosure Response)",
-  description: "Logs a received response from a disclosure target, classifying the outcome and checking deadline compliance.",
+  displayName: "Record Disclosure Response",
+  description: "Records a received response from a disclosure target, computing the payload digest and determining whether personal data is contained.",
   status: "active",
   parameterConfiguration: {
     responseId: reqStr(),
-    responseTimestamp: reqTs(),
-    outcome: reqStr(),
-    documentCount: reqInt(),
+    receivedAt: reqTs(),
+    responseOutcome: reqStr(),
+    responsePayloadDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,14 +510,14 @@ export const actionRecordDisclosureResponse = defineCreateObjectAction({
 export const actionFileAppeal = defineCreateObjectAction({
   objectType: objAppealRecord,
   apiName: "file-appeal",
-  displayName: "不服申立てを提起する (File Appeal)",
-  description: "Creates an appeal record linked to a denied or partially-fulfilled disclosure response.",
+  displayName: "File Appeal",
+  description: "Files an appeal against a denied or partially fulfilled disclosure response, linking to the originating response record.",
   status: "active",
   parameterConfiguration: {
     appealId: reqStr(),
-    originalRequestId: reqStr(),
+    appealedAt: reqTs(),
     appealGrounds: reqStr(),
-    appealTimestamp: reqTs(),
+    appealStatus: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,14 +529,14 @@ export const actionFileAppeal = defineCreateObjectAction({
 export const actionRevokeMemberConsent = defineCreateObjectAction({
   objectType: objMemberConsent,
   apiName: "revoke-member-consent",
-  displayName: "同意を撤回する (Revoke Member Consent)",
-  description: "Marks a member consent record as revoked, halting any pending requests filed under that consent.",
+  displayName: "Revoke Member Consent",
+  description: "Revokes an active member consent, setting the revoked timestamp and flag, and halting any pending requests filed under that consent.",
   status: "active",
   parameterConfiguration: {
     consentId: reqStr(),
     memberDid: reqStr(),
-    consentScope: reqStr(),
-    consentTimestamp: reqTs(),
+    consentGrantedAt: reqTs(),
+    consentRevokedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
