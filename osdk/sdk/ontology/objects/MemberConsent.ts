@@ -17,17 +17,20 @@ import type {
 
 export namespace MemberConsent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'consentGrantedAt'
     | 'consentId'
-    | 'consentScope'
-    | 'consentTimestamp'
+    | 'consentRevokedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isRevoked'
     | 'memberDid'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestId'
-    | 'revocationTimestamp'
+    | 'scopeDescription'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -39,21 +42,27 @@ export namespace MemberConsent {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsentGrantedAt'
+     */
+    readonly consentGrantedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ConsentId'
      */
     readonly consentId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ConsentScope'
+     *   display name: 'ConsentRevokedAt'
      */
-    readonly consentScope: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConsentTimestamp'
-     */
-    readonly consentTimestamp: $PropType['timestamp'] | undefined;
+    readonly consentRevokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +102,27 @@ export namespace MemberConsent {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RequestId'
      */
     readonly requestId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevocationTimestamp'
+     *   display name: 'ScopeDescription'
      */
-    readonly revocationTimestamp: $PropType['timestamp'] | undefined;
+    readonly scopeDescription: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +165,8 @@ export interface MemberConsent extends $ObjectTypeDefinition {
     strictProps: MemberConsent.StrictProps;
     requiredProps: 'consentId';
     apiName: 'MemberConsent';
-    description: 'A verified consent record authorizing himotoki to exercise disclosure rights on behalf of a member.';
-    displayName: '同意記録 (Member Consent)';
+    description: "A consent record authorizing himotoki to file disclosure requests on behalf of a member for that member's own personal data.";
+    displayName: 'Member Consent';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,10 +174,10 @@ export interface MemberConsent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       requestsFiledUnder: $ObjectMetadata.Link<DisclosureRequest, false>;
@@ -168,21 +189,27 @@ export interface MemberConsent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsentGrantedAt'
+       */
+      consentGrantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ConsentId'
        */
       consentId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConsentScope'
+       *   display name: 'ConsentRevokedAt'
        */
-      consentScope: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConsentTimestamp'
-       */
-      consentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      consentRevokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +249,27 @@ export interface MemberConsent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RequestId'
        */
       requestId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevocationTimestamp'
+       *   display name: 'ScopeDescription'
        */
-      revocationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      scopeDescription: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

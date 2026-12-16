@@ -3,7 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MemberConsent } from './MemberConsent.js';
 import type { DisclosureTarget } from './DisclosureTarget.js';
-import type { AppealRecord } from './AppealRecord.js';
+import type { RequestDispatch } from './RequestDispatch.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,14 +21,16 @@ import type {
 
 export namespace DisclosureRequest {
   export type PropertyKeys =
-    | 'appealId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deadlineDays'
+    | 'deadlineAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'filingTimestamp'
+    | 'filedAt'
     | 'governanceStatus'
-    | 'isConsentVerified'
+    | 'isEgressPermitted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestId'
     | 'requestType'
     | 'status'
@@ -35,18 +39,20 @@ export namespace DisclosureRequest {
     | 'validationDigest';
 
   export interface Links {
-    readonly dispatchTargets: DisclosureTarget.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly disclosureTargets: DisclosureTarget.ObjectSet;
     readonly memberConsents: MemberConsent.ObjectSet;
-    readonly originatingAppeal: $SingleLinkAccessor<AppealRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly requestDispatches: RequestDispatch.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppealId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appealId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +62,9 @@ export namespace DisclosureRequest {
     /**
      *   property status: active
      *
-     *   display name: 'DeadlineDays'
+     *   display name: 'DeadlineAt'
      */
-    readonly deadlineDays: $PropType['integer'] | undefined;
+    readonly deadlineAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +80,9 @@ export namespace DisclosureRequest {
     /**
      *   property status: active
      *
-     *   display name: 'FilingTimestamp'
+     *   display name: 'FiledAt'
      */
-    readonly filingTimestamp: $PropType['timestamp'] | undefined;
+    readonly filedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +92,21 @@ export namespace DisclosureRequest {
     /**
      *   property status: active
      *
-     *   display name: 'IsConsentVerified'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly isConsentVerified: $PropType['boolean'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -155,8 +173,8 @@ export interface DisclosureRequest extends $ObjectTypeDefinition {
     strictProps: DisclosureRequest.StrictProps;
     requiredProps: 'requestId';
     apiName: 'DisclosureRequest';
-    description: 'A filed request for personal data (DSAR) or administrative documents (FOIA) on behalf of a consenting member.';
-    displayName: '開示請求 (Disclosure Request)';
+    description: 'A DSAR (個人情報開示請求) or FOIA (行政文書開示請求) filed on behalf of a member or citizen to obtain personal data or administrative documents.';
+    displayName: 'Disclosure Request';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -164,15 +182,17 @@ export interface DisclosureRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dispatchTargets: $ObjectMetadata.Link<DisclosureTarget, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      disclosureTargets: $ObjectMetadata.Link<DisclosureTarget, true>;
       memberConsents: $ObjectMetadata.Link<MemberConsent, true>;
-      originatingAppeal: $ObjectMetadata.Link<AppealRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      requestDispatches: $ObjectMetadata.Link<RequestDispatch, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'requestId';
@@ -181,9 +201,9 @@ export interface DisclosureRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppealId'
+       *   display name: 'CanonicalTargetId'
        */
-      appealId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,9 +213,9 @@ export interface DisclosureRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeadlineDays'
+       *   display name: 'DeadlineAt'
        */
-      deadlineDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      deadlineAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,9 +231,9 @@ export interface DisclosureRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilingTimestamp'
+       *   display name: 'FiledAt'
        */
-      filingTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      filedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,9 +243,21 @@ export interface DisclosureRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConsentVerified'
+       *   display name: 'IsEgressPermitted'
        */
-      isConsentVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

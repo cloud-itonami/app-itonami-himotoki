@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.himotokidisclosurerequests.ontology
+(ontology cloud.itonami.himotokidisclosurefiling.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-himotoki")
-  (:iri-base "https://itonami.cloud/ns/himotoki-disclosure-requests#")
+  (:iri-base "https://itonami.cloud/ns/himotoki-disclosure-filing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :himotoki-disclosure-requests/DisclosureRequest
+  (class :himotoki-disclosure-filing/DisclosureRequest
     (:extends [:kotoba/Resource])
-    (:implements [:himotoki-disclosure-requests/DomainGovernedArtifact])
-    (:primary-key :himotoki-disclosure-requests/requestId)
-    (:required [:himotoki-disclosure-requests/requestId :himotoki-disclosure-requests/requestType :himotoki-disclosure-requests/statutoryBasis :himotoki-disclosure-requests/filingTimestamp :himotoki-disclosure-requests/status :himotoki-disclosure-requests/deadlineDays :himotoki-disclosure-requests/isConsentVerified :himotoki-disclosure-requests/appealId])
-    (:invariant "Every DisclosureRequest must reference a MemberConsent where isRevoked is false and consentTimestamp precedes filingTimestamp.")
-    (:meaning "Invariant enforcer ensuring no disclosure request is filed without a valid, unrevoked member consent."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :himotoki-disclosure-filing/requestId)
+    (:required [:himotoki-disclosure-filing/requestId :himotoki-disclosure-filing/requestType :himotoki-disclosure-filing/statutoryBasis :himotoki-disclosure-filing/filedAt :himotoki-disclosure-filing/deadlineAt :himotoki-disclosure-filing/status :himotoki-disclosure-filing/isEgressPermitted])
+    (:invariant "A DisclosureRequest may only be created when the linked MemberConsent has isRevoked=false and consentRevokedAt is null.")
+    (:meaning "Invariant enforcer ensuring no disclosure request is filed without a valid, non-revoked member consent."))
 
-  (class :himotoki-disclosure-requests/RequestDispatch
+  (class :himotoki-disclosure-filing/DisclosureTarget
     (:extends [:kotoba/Resource])
-    (:implements [:himotoki-disclosure-requests/DomainGovernedArtifact])
-    (:primary-key :himotoki-disclosure-requests/dispatchId)
-    (:required [:himotoki-disclosure-requests/dispatchId :himotoki-disclosure-requests/channel :himotoki-disclosure-requests/dispatchTimestamp :himotoki-disclosure-requests/acknowledgmentReceived :himotoki-disclosure-requests/retryCount])
-    (:invariant "For every DisclosureRequest, (filingTimestamp + deadlineDays) must not be exceeded without a corresponding DisclosureResponse or AppealRecor")
-    (:meaning "Monitors statutory response deadlines and flags overdue requests for escalation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :himotoki-disclosure-filing/targetId)
+    (:required [:himotoki-disclosure-filing/targetId :himotoki-disclosure-filing/targetName :himotoki-disclosure-filing/targetJurisdiction :himotoki-disclosure-filing/targetType :himotoki-disclosure-filing/responseWindowDays :himotoki-disclosure-filing/isActive :himotoki-disclosure-filing/requestId])
+    (:invariant "For any RequestDispatch where acknowledgedAt is null and (now - dispatchedAt) > responseWindowDays, the status must transition to OVERDUE.")
+    (:meaning "Tracks statutory response deadlines and triggers escalation when targets fail to respond within the responseWindowDays."))
 
-  (class :himotoki-disclosure-requests/DisclosureTarget
+  (class :himotoki-disclosure-filing/RequestDispatch
     (:extends [:kotoba/Resource])
-    (:implements [:himotoki-disclosure-requests/DomainGovernedArtifact])
-    (:primary-key :himotoki-disclosure-requests/targetId)
-    (:required [:himotoki-disclosure-requests/targetId :himotoki-disclosure-requests/entityName :himotoki-disclosure-requests/entityType :himotoki-disclosure-requests/jurisdiction :himotoki-disclosure-requests/contactEndpoint :himotoki-disclosure-requests/isActive :himotoki-disclosure-requests/requestId])
-    (:invariant "Every RequestDispatch must reference a DisclosureTarget where isActive is true.")
-    (:meaning "Validates that all disclosure targets exist in the coded registry and are active before dispatch."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :himotoki-disclosure-filing/dispatchId)
+    (:required [:himotoki-disclosure-filing/dispatchId :himotoki-disclosure-filing/dispatchedAt :himotoki-disclosure-filing/deliveryChannel :himotoki-disclosure-filing/acknowledgedAt :himotoki-disclosure-filing/requestId])
+    (:invariant "No DisclosureResponse may be landed into the substrate when the parent DisclosureRequest has isEgressPermitted=false.")
+    (:meaning "Enforces Green-Cross ADR-2608130100 egress posture, preventing data egress when isEgressPermitted is false."))
 
-  (class :himotoki-disclosure-requests/AppealRecord
+  (class :himotoki-disclosure-filing/DisclosureResponse
     (:extends [:kotoba/Resource])
-    (:implements [:himotoki-disclosure-requests/DomainGovernedArtifact])
-    (:primary-key :himotoki-disclosure-requests/appealId)
-    (:required [:himotoki-disclosure-requests/appealId :himotoki-disclosure-requests/originalRequestId :himotoki-disclosure-requests/appealGrounds :himotoki-disclosure-requests/appealTimestamp :himotoki-disclosure-requests/appealStatus :himotoki-disclosure-requests/responseId])
-    (:invariant "Every AppealRecord's appealedResponse must have outcome in {'denied', 'partially-fulfilled'}.")
-    (:meaning "Ensures appeals are only filed against responses with outcome 'denied' or 'partially-fulfilled'."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :himotoki-disclosure-filing/responseId)
+    (:required [:himotoki-disclosure-filing/responseId :himotoki-disclosure-filing/receivedAt :himotoki-disclosure-filing/responseOutcome :himotoki-disclosure-filing/responsePayloadDigest :himotoki-disclosure-filing/containsPersonalData :himotoki-disclosure-filing/landedAt :himotoki-disclosure-filing/dispatchId])
+    (:invariant "An AppealRecord may only be created when the linked DisclosureResponse has responseOutcome in {DENIED, PARTIALLY_FULFILLED} and (now - recei")
+    (:meaning "Validates that appeals are filed within the statutory appeal window and against responses with a valid denial outcome."))
 
-  (class :himotoki-disclosure-requests/DisclosureResponse
+  (class :himotoki-disclosure-filing/AppealRecord
     (:extends [:kotoba/Resource])
-    (:implements [:himotoki-disclosure-requests/DomainGovernedArtifact])
-    (:primary-key :himotoki-disclosure-requests/responseId)
-    (:required [:himotoki-disclosure-requests/responseId :himotoki-disclosure-requests/responseTimestamp :himotoki-disclosure-requests/outcome :himotoki-disclosure-requests/documentCount :himotoki-disclosure-requests/responseDeadlineMet :himotoki-disclosure-requests/dispatchId])
-    (:invariant "Social post content must not contain identifiers or data belonging to any DisclosureTarget's internal records.")
-    (:meaning "Prevents himotoki from publishing third-party PII; only own-procedure and own-data results may be emitted."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :himotoki-disclosure-filing/appealId)
+    (:required [:himotoki-disclosure-filing/appealId :himotoki-disclosure-filing/appealedAt :himotoki-disclosure-filing/appealGrounds :himotoki-disclosure-filing/appealStatus :himotoki-disclosure-filing/escalationLevel :himotoki-disclosure-filing/responseId])
+    (:invariant "Any social post emitted by himotoki-social must reference only DisclosureRequest records where the memberDid matches the actor's own DID, or")
+    (:meaning "Ensures himotoki's self-publication (social posts) only covers its own procedures and own-data results, never third-party PII."))
 
-  (class :himotoki-disclosure-requests/MemberConsent
+  (class :himotoki-disclosure-filing/MemberConsent
     (:extends [:kotoba/Resource])
-    (:implements [:himotoki-disclosure-requests/DomainGovernedArtifact])
-    (:primary-key :himotoki-disclosure-requests/consentId)
-    (:required [:himotoki-disclosure-requests/consentId :himotoki-disclosure-requests/memberDid :himotoki-disclosure-requests/consentScope :himotoki-disclosure-requests/consentTimestamp :himotoki-disclosure-requests/isRevoked :himotoki-disclosure-requests/revocationTimestamp :himotoki-disclosure-requests/requestId])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :himotoki-disclosure-filing/consentId)
+    (:required [:himotoki-disclosure-filing/consentId :himotoki-disclosure-filing/memberDid :himotoki-disclosure-filing/consentGrantedAt :himotoki-disclosure-filing/consentRevokedAt :himotoki-disclosure-filing/isRevoked :himotoki-disclosure-filing/scopeDescription :himotoki-disclosure-filing/requestId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A verified consent record authorizing himotoki to exercise disclosure rights on behalf of a member."))
+    (:meaning "A consent record authorizing himotoki to file disclosure requests on behalf of a member for that member's own personal data."))
 
-  (relation :himotoki-disclosure-requests/requestFiledFor
-    (:from :himotoki-disclosure-requests/DisclosureRequest)
-    (:to :himotoki-disclosure-requests/MemberConsent)
-    (:foreign-key :himotoki-disclosure-requests/requestId))
+  (relation :himotoki-disclosure-filing/requestFiledFor
+    (:from :himotoki-disclosure-filing/DisclosureRequest)
+    (:to :himotoki-disclosure-filing/MemberConsent)
+    (:foreign-key :himotoki-disclosure-filing/requestId))
 
-  (relation :himotoki-disclosure-requests/requestDispatchedTo
-    (:from :himotoki-disclosure-requests/DisclosureRequest)
-    (:to :himotoki-disclosure-requests/DisclosureTarget)
-    (:foreign-key :himotoki-disclosure-requests/requestId))
+  (relation :himotoki-disclosure-filing/requestDirectedTo
+    (:from :himotoki-disclosure-filing/DisclosureRequest)
+    (:to :himotoki-disclosure-filing/DisclosureTarget)
+    (:foreign-key :himotoki-disclosure-filing/requestId))
 
-  (relation :himotoki-disclosure-requests/dispatchYieldsResponse
-    (:from :himotoki-disclosure-requests/RequestDispatch)
-    (:to :himotoki-disclosure-requests/DisclosureResponse)
-    (:foreign-key :himotoki-disclosure-requests/dispatchId))
+  (relation :himotoki-disclosure-filing/requestDispatchedAs
+    (:from :himotoki-disclosure-filing/DisclosureRequest)
+    (:to :himotoki-disclosure-filing/RequestDispatch)
+    (:foreign-key :himotoki-disclosure-filing/requestId))
 
-  (relation :himotoki-disclosure-requests/responseAppealed
-    (:from :himotoki-disclosure-requests/DisclosureResponse)
-    (:to :himotoki-disclosure-requests/AppealRecord)
-    (:foreign-key :himotoki-disclosure-requests/responseId))
+  (relation :himotoki-disclosure-filing/dispatchReceivedResponse
+    (:from :himotoki-disclosure-filing/RequestDispatch)
+    (:to :himotoki-disclosure-filing/DisclosureResponse)
+    (:foreign-key :himotoki-disclosure-filing/dispatchId))
 
-  (relation :himotoki-disclosure-requests/appealReferencesRequest
-    (:from :himotoki-disclosure-requests/AppealRecord)
-    (:to :himotoki-disclosure-requests/DisclosureRequest)
-    (:foreign-key :himotoki-disclosure-requests/appealId))
+  (relation :himotoki-disclosure-filing/responseAppealedAgainst
+    (:from :himotoki-disclosure-filing/DisclosureResponse)
+    (:to :himotoki-disclosure-filing/AppealRecord)
+    (:foreign-key :himotoki-disclosure-filing/responseId))
 
-  (action :himotoki-disclosure-requests/file-disclosure-request
-    (:target :himotoki-disclosure-requests/DisclosureRequest)
+  (cross-relation :himotoki-disclosure-filing/himotokiDisclosureFilingToRepositoryAnchor
+    (:from :himotoki-disclosure-filing/DisclosureRequest)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :himotoki-disclosure-filing/repositoryAnchorId))
+
+  (cross-relation :himotoki-disclosure-filing/himotokiDisclosureFilingToCanonicalParent
+    (:from :himotoki-disclosure-filing/DisclosureRequest)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :himotoki-disclosure-filing/canonicalTargetId))
+
+  (action :himotoki-disclosure-filing/file-disclosure-request
+    (:target :himotoki-disclosure-filing/DisclosureRequest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new disclosure request record after verifying member consent and selecting the target entity."))
+    (:meaning "Creates a new DSAR or FOIA disclosure request, validates the member consent, and sets the statutory deadline."))
 
-  (action :himotoki-disclosure-requests/dispatch-request
-    (:target :himotoki-disclosure-requests/RequestDispatch)
+  (action :himotoki-disclosure-filing/dispatch-request
+    (:target :himotoki-disclosure-filing/RequestDispatch)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transmits a filed disclosure request to the designated target entity via the specified channel."))
+    (:meaning "Dispatches a filed disclosure request to the target via the configured delivery channel, recording the validation digest and execution mode."))
 
-  (action :himotoki-disclosure-requests/record-disclosure-response
-    (:target :himotoki-disclosure-requests/DisclosureResponse)
+  (action :himotoki-disclosure-filing/record-disclosure-response
+    (:target :himotoki-disclosure-filing/DisclosureResponse)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a received response from a disclosure target, classifying the outcome and checking deadline compliance."))
+    (:meaning "Records a received response from a disclosure target, computing the payload digest and determining whether personal data is contained."))
 
-  (action :himotoki-disclosure-requests/file-appeal
-    (:target :himotoki-disclosure-requests/AppealRecord)
+  (action :himotoki-disclosure-filing/file-appeal
+    (:target :himotoki-disclosure-filing/AppealRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates an appeal record linked to a denied or partially-fulfilled disclosure response."))
+    (:meaning "Files an appeal against a denied or partially fulfilled disclosure response, linking to the originating response record."))
 
-  (action :himotoki-disclosure-requests/revoke-member-consent
-    (:target :himotoki-disclosure-requests/MemberConsent)
+  (action :himotoki-disclosure-filing/revoke-member-consent
+    (:target :himotoki-disclosure-filing/MemberConsent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a member consent record as revoked, halting any pending requests filed under that consent."))
+    (:meaning "Revokes an active member consent, setting the revoked timestamp and flag, and halting any pending requests filed under that consent."))
 
 )

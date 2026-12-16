@@ -18,25 +18,41 @@ import type {
 
 export namespace DisclosureResponse {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'containsPersonalData'
     | 'createdAt'
     | 'dispatchId'
-    | 'documentCount'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'outcome'
-    | 'responseDeadlineMet'
+    | 'landedAt'
+    | 'ontologyVerificationState'
+    | 'receivedAt'
+    | 'repositoryAnchorId'
     | 'responseId'
-    | 'responseTimestamp'
+    | 'responseOutcome'
+    | 'responsePayloadDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly appeals: AppealRecord.ObjectSet;
+    readonly appealRecords: AppealRecord.ObjectSet;
     readonly originatingDispatch: $SingleLinkAccessor<RequestDispatch>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContainsPersonalData'
+     */
+    readonly containsPersonalData: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -49,12 +65,6 @@ export namespace DisclosureResponse {
      *   display name: 'DispatchId'
      */
     readonly dispatchId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DocumentCount'
-     */
-    readonly documentCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +86,27 @@ export namespace DisclosureResponse {
     /**
      *   property status: active
      *
-     *   display name: 'Outcome'
+     *   display name: 'LandedAt'
      */
-    readonly outcome: $PropType['string'] | undefined;
+    readonly landedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseDeadlineMet'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly responseDeadlineMet: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReceivedAt'
+     */
+    readonly receivedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +116,15 @@ export namespace DisclosureResponse {
     /**
      *   property status: active
      *
-     *   display name: 'ResponseTimestamp'
+     *   display name: 'ResponseOutcome'
      */
-    readonly responseTimestamp: $PropType['timestamp'] | undefined;
+    readonly responseOutcome: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponsePayloadDigest'
+     */
+    readonly responsePayloadDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +167,8 @@ export interface DisclosureResponse extends $ObjectTypeDefinition {
     strictProps: DisclosureResponse.StrictProps;
     requiredProps: 'responseId';
     apiName: 'DisclosureResponse';
-    description: 'The response received from a disclosure target containing requested records or a denial notice.';
-    displayName: '開示応答 (Disclosure Response)';
+    description: 'A response received from a disclosure target containing the requested records or a denial notice.';
+    displayName: 'Disclosure Response';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +176,31 @@ export interface DisclosureResponse extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appeals: $ObjectMetadata.Link<AppealRecord, true>;
+      appealRecords: $ObjectMetadata.Link<AppealRecord, true>;
       originatingDispatch: $ObjectMetadata.Link<RequestDispatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'responseId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContainsPersonalData'
+       */
+      containsPersonalData: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,12 +213,6 @@ export interface DisclosureResponse extends $ObjectTypeDefinition {
        *   display name: 'DispatchId'
        */
       dispatchId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DocumentCount'
-       */
-      documentCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +234,27 @@ export interface DisclosureResponse extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Outcome'
+       *   display name: 'LandedAt'
        */
-      outcome: $PropertyDef<'string', 'nullable', 'single'>;
+      landedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseDeadlineMet'
+       *   display name: 'OntologyVerificationState'
        */
-      responseDeadlineMet: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReceivedAt'
+       */
+      receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +264,15 @@ export interface DisclosureResponse extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResponseTimestamp'
+       *   display name: 'ResponseOutcome'
        */
-      responseTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      responseOutcome: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponsePayloadDigest'
+       */
+      responsePayloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,31 +17,34 @@ import type {
 
 export namespace DisclosureTarget {
   export type PropertyKeys =
-    | 'contactEndpoint'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityName'
-    | 'entityType'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'jurisdiction'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestId'
+    | 'responseWindowDays'
     | 'targetId'
+    | 'targetJurisdiction'
+    | 'targetName'
+    | 'targetType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly requestsDispatched: $SingleLinkAccessor<DisclosureRequest>;
+    readonly requestsDirected: $SingleLinkAccessor<DisclosureRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContactEndpoint'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contactEndpoint: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,18 +57,6 @@ export namespace DisclosureTarget {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityName'
-     */
-    readonly entityName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityType'
-     */
-    readonly entityType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +78,15 @@ export namespace DisclosureTarget {
     /**
      *   property status: active
      *
-     *   display name: 'Jurisdiction'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdiction: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +96,33 @@ export namespace DisclosureTarget {
     /**
      *   property status: active
      *
+     *   display name: 'ResponseWindowDays'
+     */
+    readonly responseWindowDays: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'TargetId'
      */
     readonly targetId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetJurisdiction'
+     */
+    readonly targetJurisdiction: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetName'
+     */
+    readonly targetName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetType'
+     */
+    readonly targetType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,8 +165,8 @@ export interface DisclosureTarget extends $ObjectTypeDefinition {
     strictProps: DisclosureTarget.StrictProps;
     requiredProps: 'targetId';
     apiName: 'DisclosureTarget';
-    description: 'A registered entity (private controller or public organ) to which disclosure requests are directed.';
-    displayName: '開示先 (Disclosure Target)';
+    description: 'A private controller (Discord, Google, LINE, Meta, etc.) or public organ (ministry, agency) to which disclosure requests are directed.';
+    displayName: 'Disclosure Target';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,13 +174,13 @@ export interface DisclosureTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requestsDispatched: $ObjectMetadata.Link<DisclosureRequest, false>;
+      requestsDirected: $ObjectMetadata.Link<DisclosureRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'targetId';
@@ -168,9 +189,9 @@ export interface DisclosureTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContactEndpoint'
+       *   display name: 'CanonicalTargetId'
        */
-      contactEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,18 +204,6 @@ export interface DisclosureTarget extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityName'
-       */
-      entityName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityType'
-       */
-      entityType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,9 +225,15 @@ export interface DisclosureTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Jurisdiction'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +243,33 @@ export interface DisclosureTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ResponseWindowDays'
+       */
+      responseWindowDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'TargetId'
        */
       targetId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetJurisdiction'
+       */
+      targetJurisdiction: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetName'
+       */
+      targetName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetType'
+       */
+      targetType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
